@@ -14,8 +14,6 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🍪 English Teacher Certification Exam (2027~2010)")
-st.caption("Select an exam year and practice the questions.")
 
 # ------------------------------------------
 # File paths

@@ -14,7 +14,7 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🍪 English Teacher Certification Exam (2026~2010)")
+st.title("🍪 English Teacher Certification Exam (2027~2010)")
 st.caption("Select an exam year and practice the questions.")
 
 # ------------------------------------------
@@ -37,6 +37,15 @@ available_years = sorted(
     reverse=True
 ) if YEARS_DIR.exists() else []
 
+# 연도 범위 (예: "2027~2010")를 폴더에서 자동 계산
+year_range = (
+    f"{available_years[0]}~{available_years[-1]}"
+    if available_years else ""
+)
+
+st.title(f"🍪 English Teacher Certification Exam ({year_range})")
+st.caption("Select an exam year and practice the questions.")
+
 if not available_years:
     st.warning("No exam questions are available.")
     st.stop()
@@ -45,7 +54,7 @@ if not available_years:
 # Year selection only
 # ------------------------------------------
 selected_year = st.selectbox(
-    "Select Exam Year (2026~2010)",
+    f"Select Exam Year ({year_range})",
     available_years
 )
 

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027학년도 중등 영어 임용</title>
+<style>
+  :root {
+    --ink: #1f2328; --muted: #59636e; --line: #d0d7de; --soft: #f6f8fa;
+    --accent: #1f6f5c; --accent-soft: #e8f3ef; --warn: #9a3412;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 8px 4px 40px; color: var(--ink);
+    font: 16px/1.65 "Source Sans 3", "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+           border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 18px; }
+  header h1 { font-size: 20px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 14px; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select, button { font: inherit; font-size: 15px; }
+  select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+  button:hover { background: var(--soft); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { filter: brightness(1.08); }
+  button:disabled { opacity: .45; cursor: default; }
+  .total { font-size: 14px; color: var(--muted); }
+  .total b { color: var(--ink); }
+
+  h2.q { font-size: 17px; margin: 0 0 12px; }
+  .box { border: 1px solid var(--ink); padding: 12px 16px; margin: 0 0 14px; }
+  .box > .tag { font-weight: 700; margin-bottom: 6px; }
+  .box p { margin: 6px 0; }
+  .ex { margin: 8px 0 4px; }
+  table.d { border-collapse: collapse; margin: 6px 0 10px 18px; }
+  table.d th, table.d td { padding: 2px 18px 2px 0; text-align: left; vertical-align: top; }
+  table.d th { font-weight: 600; border-bottom: 1px solid var(--line); }
+  table.feat td, table.feat th { padding: 2px 12px; text-align: center; border: 1px solid var(--line); }
+  table.feat td:first-child { text-align: left; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 18px; }
+  .indent { margin-left: 22px; }
+  .blank { display: inline-block; min-width: 90px; border-bottom: 1px solid var(--ink); }
+  .u { text-decoration: underline; }
+  .note { font-size: 14px; }
+  .dir { margin: 4px 0 14px; }
+
+  textarea { width: 100%; min-height: 120px; padding: 10px; font: inherit; font-size: 15px;
+             border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
+  .row { display: flex; gap: 8px; margin: 10px 0 18px; flex-wrap: wrap; }
+
+  .fb { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 6px 6px 0; }
+  .fb h3 { font-size: 15px; margin: 14px 0 6px; }
+  .fb h3:first-child { margin-top: 0; }
+  .fb .model { background: #fff; border: 1px solid var(--line); padding: 8px 12px; border-radius: 6px; }
+  .rub { width: 100%; border-collapse: collapse; background: #fff; }
+  .rub td, .rub th { border: 1px solid var(--line); padding: 6px 8px; font-size: 15px; vertical-align: top; }
+  .rub th { background: var(--soft); text-align: left; }
+  .rub td.pt { width: 64px; text-align: center; white-space: nowrap; }
+  .rub label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+  .rub input { margin-top: 5px; }
+  .score { margin-top: 6px; font-size: 14px; color: var(--muted); }
+  .fb ul { margin: 4px 0; padding-left: 20px; }
+  .fb li { margin: 4px 0; }
+  .hidden { display: none; }
+
+  /* 선택지 */
+  .opt { display: flex; gap: 6px; align-items: flex-start; padding: 3px 8px; margin: 2px 0;
+         border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+  .opt:hover { background: var(--soft); }
+  .opt input { margin: 6px 2px 0 0; accent-color: var(--accent); }
+  .opt .ol { min-width: 1.2em; }
+  .opt:has(input:checked) { background: var(--accent-soft); border-color: #b9d9cd; }
+  .opt .sit { color: var(--muted); }
+  .opt.ok   { background: #e6f4ea; border-color: #34a853; }
+  .opt.ng   { background: #fdecea; border-color: #d93025; }
+  .opt.miss { border: 1px dashed #34a853; }
+  .opt.ok::after   { content: "✓"; color: #188038; margin-left: auto; font-weight: 700; }
+  .opt.ng::after   { content: "✗"; color: #d93025; margin-left: auto; font-weight: 700; }
+  .opt.miss::after { content: "정답"; color: #188038; margin-left: auto; font-size: 13px; }
+  .pickinfo { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+  .pickinfo.over { color: var(--warn); font-weight: 600; }
+
+  /* 빈칸 */
+  .bl { font: inherit; font-size: 15px; padding: 1px 6px; border: none; border-bottom: 2px solid var(--ink);
+        background: #fffbea; outline: none; text-align: center; }
+  .bl:focus { border-bottom-color: var(--accent); background: #fff; }
+  .bl.ok { border-bottom-color: #34a853; background: #e6f4ea; }
+  .bl.ng { border-bottom-color: #d93025; background: #fdecea; }
+  .blkey { font-size: 13px; margin-left: 4px; color: #188038; }
+  .blkey.ng { color: #d93025; }
+  .wlabel { font-size: 14px; color: var(--muted); margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>2027학년도 중등 영어 임용</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="controls">
+      <button id="prev" aria-label="이전 문항">◀</button>
+      <select id="pick" aria-label="문항 선택"></select>
+      <button id="next" aria-label="다음 문항">▶</button>
+      <span class="total">자기 채점 <b id="tot">0</b> / <span id="max"></span></span>
+    </div>
+  </header>
+
+  <main id="item"></main>
+
+  <div class="row">
+    <button class="primary" id="toggle">정답 · 해설 보기</button>
+    <button id="clear">답안 지우기</button>
+  </div>
+  <section id="fb" class="fb hidden"></section>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const T = (head, rows, cls = "d") =>
+  `<table class="${cls}">${head ? "<tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" : ""}` +
+  rows.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("") + "</table>";
+const box = (tag, html) => `<div class="box"><div class="tag">&lt;${tag}&gt;</div>${html}</div>`;
+// 선택지: 클릭해서 고르는 체크박스
+const OPT = (l, html, shown = l + ".") => `<label class="opt" data-opt="${l}"><input type="checkbox" value="${l}"><span class="ol">${shown}</span><span>${html}</span></label>`;
+// 빈칸: 직접 입력하는 칸 (k = 문항 안에서 몇 번째 빈칸인지)
+const BL = (k, w = 110) => `<span class="blwrap"><input class="bl" data-blank="${k}" style="width:${w}px" autocomplete="off" spellcheck="false" aria-label="빈칸 ${k + 1}"><span class="blkey" data-key="${k}"></span></span>`;
+
+/* ---------- items ---------- */
+const ITEMS = [
+{
+  no: "8-1", label: "8", pts: 4, title: "Diphthong raising",
+  lead: "Read the passage in &lt;A&gt; and the examples in &lt;B&gt;",
+  A: `<p>In some varieties of English, the diphthong /aɪ/ is raised to [ʌɪ] before a voiceless consonant. This process is called <i>diphthong raising</i>. As shown in (1a), /aɪ/ is pronounced as [ʌɪ] before a voiceless consonant but remains [aɪ] before a voiced consonant. Raising is not limited to cases in which /aɪ/ and the following consonant belong to the same syllable, but it can also occur when the consonant forms the onset of the following syllable as in (1b).</p>
+  <div class="ex">(1)</div>
+  ${T(null, [
+    ["a.","tight","/ˈtaɪt/","[ˈtʌɪt]"],["","tide","/ˈtaɪd/","[ˈtaɪd]"],["","advice","/ədˈvaɪs/","[ədˈvʌɪs]"],["","advise","/ədˈvaɪz/","[ədˈvaɪz]"],
+    ["b.","viper","/ˈvaɪpəɹ/","[ˈvʌɪpəɹ]"],["","crisis","/ˈkɹaɪsəs/","[ˈkɹʌɪsəs]"],["","bison","/ˈbaɪsən/","[ˈbʌɪsən]"]])}
+  <p>Raising can also occur when the following voiceless stop /t/ is pronounced as a voiced flap. In (2), both /t/ and /d/ are pronounced as [ɾ] intervocalically. Although the two consonants are produced alike, /aɪ/ is raised before the underlying /t/ but remains unraised before the underlying /d/. That is, raising depends on whether the following consonant is voiceless in its phonemic form.</p>
+  <div class="ex">(2)</div>
+  ${T(null, [["biting","/ˈbaɪtɪŋ/","[ˈbʌɪɾɪŋ]"],["biding","/ˈbaɪdɪŋ/","[ˈbaɪɾɪŋ]"],["whitest","/ˈwaɪtɪst/","[ˈwʌɪɾɪst]"],["widest","/ˈwaɪdɪst/","[ˈwaɪɾɪst]"]])}
+  <p>However, the words in (3) demonstrate that an additional prosodic condition must be considered to account for the distribution of <i>diphthong raising</i>. Although raising applies in (3a), it does not occur in (3b) even though /aɪ/ is immediately followed by a voiceless consonant.</p>
+  <div class="ex">(3)</div>
+  ${T(null, [
+    ["a.","license","[ˈlʌɪsəns]"],["","cypress","[ˈsʌɪpɹəs]"],["","microphone","[ˈmʌɪkɹəˌfoʊn]"],["","icon","[ˈʌɪˌkɑn]"],["","Bikal","[ˈbʌɪˌkɑl]"],
+    ["b.","psychology","[saɪˈkɑlədʒi]"],["","iconoclast","[aɪˈkɑnəˌklæst]"],["","disulfide","[ˌdaɪˈsʌlfaɪd]"],["","micrometer","[ˌmaɪˈkɹɑmɪɾəɹ]"],["","bicarbonate","[ˌbaɪˈkɑɹbənət]"]])}`,
+  B: `<div class="opts">${OPT("1","iconic","①")}${OPT("2","device","②")}${OPT("3","typhoon","③")}${OPT("4","microscope","④")}</div>`,
+  dir: `Based on &lt;A&gt;, choose the TWO words in &lt;B&gt; in which <i>diphthong raising</i> does NOT occur. Then, explain your answer with reference to prosodic condition.`,
+  key: "① iconic, ③ typhoon",
+  model: `The two words are ① <i>iconic</i> and ③ <i>typhoon</i>. Diphthong raising applies only when /aɪ/ is in a syllable with primary stress. In <i>iconic</i> [aɪˈkɑnɪk] and <i>typhoon</i> [taɪˈfun], /aɪ/ is in an unstressed syllable before the primary-stressed syllable, so it is not raised even though a voiceless consonant follows. In <i>device</i> [dɪˈvʌɪs] and <i>microscope</i> [ˈmʌɪkɹəˌskoʊp], /aɪ/ bears primary stress and is raised.`,
+  rubric: [["① 선택",1,"o:1"],["③ 선택",1,"o:3"],["운율 조건: /aɪ/가 주강세(primary stress)를 받는 음절에 있을 때만 raising이 일어남 (주강세 음절 앞의 무강세·부강세 음절에서는 일어나지 않음)",2]],
+  notes: [
+    "(3a)는 /aɪ/에 모두 주강세가 있다(<i>icon</i> [ˈʌɪˌkɑn]처럼 뒤 음절에 부강세가 있어도 raising된다). (3b)는 /aɪ/가 무강세(<i>psychology</i>, <i>iconoclast</i>)이거나 부강세(<i>disulfide</i>, <i>micrometer</i>, <i>bicarbonate</i>)이고, 바로 뒤 음절에 주강세가 온다.",
+    "따라서 조건은 '/aɪ/가 주강세를 받아야 한다'이다. '뒤 음절이 주강세를 받으면 raising이 일어나지 않는다'로 써도 같은 내용이다.",
+    "① <i>iconic</i> [aɪˈkɑnɪk], ③ <i>typhoon</i> [taɪˈfun]: /aɪ/가 강세 없는 첫 음절에 있어 raising되지 않는다.",
+    "② <i>device</i> [dɪˈvʌɪs], ④ <i>microscope</i> [ˈmʌɪkɹəˌskoʊp]: /aɪ/가 주강세를 받고 무성음 /s/, /k/ 앞이라 raising된다.",
+    "※ 공식 정답이 아니라 지문을 바탕으로 만든 예시 답안·채점 기준입니다."]
+},
+{
+  no: "8-2", label: "8", pts: 4, title: "Rule ordering",
+  lead: "Read the passages in &lt;A&gt; and &lt;B&gt;",
+  A: `<p>In English, multiple phonological rules may apply to a single word. When two rules apply in sequence, the output of the first rule serves as the input for the second rule. In some cases, the rules can apply in either order and produce the same result, as illustrated in (1).</p>
+  <div class="ex">(1) ‘autograph’</div>
+  ${T(["","(a)","","(b)"], [
+    ["phonemic form:","/ˈɔtoʊˌgɹæf/","phonemic form:","/ˈɔtoʊˌgɹæf/"],
+    ["<i>flapping</i>","ˈɔɾoʊˌgɹæf","<i>vowel reduction</i>","ˈɔtəˌgɹæf"],
+    ["<i>vowel reduction</i>","ˈɔɾəˌgɹæf","<i>flapping</i>","ˈɔɾəˌgɹæf"],
+    ["phonetic form:","[ˈɔɾəˌgɹæf]","phonetic form:","[ˈɔɾəˌgɹæf]"]])}
+  <p>In (1a) and (1b), <i>flapping</i> and <i>vowel reduction</i> apply in different orders but produce the same pronunciation of the word ‘autograph’. <i>Flapping</i>, which changes /t/ or /d/ to [ɾ] between a stressed vowel and an unstressed vowel, does not affect the environment required for <i>vowel reduction</i>. Likewise, <i>vowel reduction</i>, which changes an unstressed vowel to [ə], does not affect the environment required for <i>flapping</i>. Since neither rule affects the conditions needed for the other to apply, applying them in either order produces the same result.</p>
+  <p>In other cases, however, one rule changes the environment required for another, so applying the rules in different orders produces different results, as shown in (2).</p>
+  <div class="ex">(2) ‘hunt’</div>
+  ${T(["","(a)","","(b)"], [
+    ["phonemic form:","/ˈhʌnt/","phonemic form:","/ˈhʌnt/"],
+    ["<i>vowel nasalization</i>","ˈhʌ̃nt","<i>nasal consonant deletion</i>","ˈhʌt"],
+    ["<i>nasal consonant deletion</i>","ˈhʌ̃t","<i>vowel nasalization</i>","—"],
+    ["phonetic form:","[ˈhʌ̃t]","phonetic form:","*[ˈhʌt]"]])}
+  <p>To derive the correct output of ‘hunt’ as in (2a), the two phonological rules must apply in a particular order. First, <i>vowel nasalization</i> nasalizes the vowel immediately before a nasal consonant. Then, <i>nasal consonant deletion</i> removes the nasal consonant before a homorganic voiceless stop while leaving the vowel nasalized. If the two rules apply in the opposite order, <i>nasal consonant deletion</i> eliminates the context for <i>vowel nasalization</i>, thus deriving an ill-formed output [ˈhʌt] as in (2b), which is identical to the pronunciation of the word ‘hut’.</p>
+  <p>The word in (3) shows another case of the ordered application of two phonological rules: <i>glottalization</i> and <i>schwa absorption</i>. The former changes /t/ to [ʔ] before a syllabic consonant. The latter allows a consonant to become syllabic by taking on the syllabic property of schwa, but it does not affect the articulatory qualities of the consonant.</p>
+  <div class="ex">(3) ‘written’</div>
+  ${T(["","(a)","","(b)"], [
+    ["phonemic form:","/ˈɹɪtən/","phonemic form:","/ˈɹɪtən/"],
+    ["<i>schwa absorption</i>","ˈɹɪtn̩","<i>glottalization</i>","—"],
+    ["<i>glottalization</i>","ˈɹɪʔn̩","<i>schwa absorption</i>","ˈɹɪtn̩"],
+    ["phonetic form:","[ˈɹɪʔn̩]","phonetic form:","[ˈɹɪtn̩]"]])}
+  <p>Both of the phonetic forms presented in (3) are acceptable, but different output results are derived depending on the ordering of the phonological rules. To derive an output where <i>glottalization</i> has been applied, <i>schwa absorption</i> must be applied first since it creates the context where <i>glottalization</i> can apply.</p>
+  <p class="note"><i>Note</i>: ‘*’ indicates unattested pronunciation.</p>`,
+  B: `<p>In order for the word ‘bottom’ to be pronounced as [bɑɾm̩], two phonological rules must apply in the following order: ① ${BL(0,170)} and ② ${BL(1,170)}.</p>`,
+  dir: `Fill in blanks ① and ② in &lt;B&gt; each with the appropriate phonological rule from &lt;A&gt; in the correct order. Then, explain the derivational process for the word ‘bottom’ when these phonological rules are applied in the reverse order. Make sure you provide the final phonetic output of this process.`,
+  key: "① flapping, ② schwa absorption",
+  model: `① is <i>flapping</i> and ② is <i>schwa absorption</i>. If the two rules apply in the reverse order, <i>schwa absorption</i> applies first to /ˈbɑtəm/ and makes /m/ syllabic, giving ˈbɑtm̩. Then <i>flapping</i> cannot apply, because /t/ is no longer followed by an unstressed vowel but by a syllabic consonant. The final phonetic output is [ˈbɑtm̩].`,
+  rubric: [["① flapping",1,"b:0"],["② schwa absorption",1,"b:1"],["역순 과정: schwa absorption이 먼저 적용되어 /t/ 뒤 무강세 모음이 없어지므로 flapping이 적용되지 않음",1],["최종 음성형: [ˈbɑtm̩]",1]],
+  notes: [
+    "flapping은 '강세 모음과 무강세 모음 사이'의 /t, d/에 적용된다. /ˈbɑtəm/ → (flapping) ˈbɑɾəm → (schwa absorption) ˈbɑɾm̩ → [bɑɾm̩].",
+    "역순: /ˈbɑtəm/ → (schwa absorption) ˈbɑtm̩ → (flapping) — : /t/ 뒤가 모음이 아니라 성절 자음 [m̩]이라 flapping 환경이 사라진다. 결과 [ˈbɑtm̩].",
+    "(2) ‘hunt’는 앞 규칙이 뒤 규칙의 환경을 없애는 경우(bleeding), (3) ‘written’은 앞 규칙이 뒤 규칙의 환경을 만드는 경우(feeding)이다.",
+    "빈칸 순서가 바뀌면(① schwa absorption, ② flapping) 두 칸 모두 틀린 것으로 처리된다.",
+    "실제 발음에서는 성절 자음 앞 /t/에 glottalization이 일어날 수도 있지만([ˈbɑʔm̩]), 문항은 두 규칙만 다루므로 [ˈbɑtm̩]이 답이다.",
+    "※ 공식 정답이 아니라 지문을 바탕으로 만든 예시 답안·채점 기준입니다."]
+}
+];
+
+/* 문항 지시문 첫 줄 */
+const LEAD = Object.fromEntries(ITEMS.map(it => [it.no, it.lead]));
+
+/* ---------- 자동 채점용 정답 ----------
+   opts: 정답 선택지, blanks: 빈칸별 허용 답, write: 서술 답안칸 표시 여부 */
+const AUTO = {
+  "8-1": { opts: ["1","3"] },
+  "8-2": { blanks: [["flapping", "flap"], ["schwa absorption"]] }
+};
+// 대소문자·공백·대괄호·따옴표·마침표 무시, 마이너스 기호 통일
+const norm = s => s.toLowerCase().replace(/[−–—]/g, "-").replace(/[\s\[\]"'“”‘’.]/g, "");
+
+/* ---------- state (memory only; iframe storage is unreliable) ---------- */
+const answers = ITEMS.map(() => "");
+const picks   = ITEMS.map(() => new Set());
+const blanks  = ITEMS.map(it => (AUTO[it.no].blanks || []).map(() => ""));
+const checks  = ITEMS.map(it => it.rubric.map(() => false));
+const opened  = ITEMS.map(() => false);
+let cur = 0;
+
+const $ = id => document.getElementById(id);
+const pick = $("pick"), itemEl = $("item"), fbEl = $("fb");
+
+ITEMS.forEach((it, i) => {
+  const o = document.createElement("option");
+  o.value = i; o.textContent = `${it.label}번 (${i + 1}) ${it.title} [${it.pts}]`;
+  pick.appendChild(o);
+});
+
+const itemScore = i => ITEMS[i].rubric.reduce((s, r, k) => s + (checks[i][k] ? r[1] : 0), 0);
+const updateTotal = () => { $("tot").textContent = ITEMS.reduce((s, _, i) => s + itemScore(i), 0); };
+const need = () => (AUTO[ITEMS[cur].no].opts || []).length;
+const blankOK = k => (AUTO[ITEMS[cur].no].blanks[k]).some(a => norm(a) === norm(blanks[cur][k]));
+
+function render() {
+  const it = ITEMS[cur], auto = AUTO[it.no];
+  pick.value = cur;
+  $("prev").disabled = cur === 0;
+  $("next").disabled = cur === ITEMS.length - 1;
+
+  itemEl.innerHTML = `
+    <h2 class="q">${it.label}. ${LEAD[it.no]}, and follow the directions. [${it.pts} points]</h2>
+    ${box("A", it.A)}
+    ${box("B", it.B + (auto.opts ? `<div class="pickinfo" id="pinfo"></div>` : ""))}
+    <p class="dir">${it.dir}</p>
+    ${auto.write === false ? "" : `<div class="wlabel">서술 답안</div>
+    <textarea id="ans" placeholder="조건·일반화 등 서술 부분을 영어로 작성하세요."></textarea>`}`;
+
+  // 서술 답안
+  const ta = $("ans");
+  if (ta) { ta.value = answers[cur]; ta.addEventListener("input", () => { answers[cur] = ta.value; }); }
+
+  // 선택지
+  itemEl.querySelectorAll(".opt input").forEach(cb => {
+    cb.checked = picks[cur].has(cb.value);
+    cb.addEventListener("change", () => {
+      cb.checked ? picks[cur].add(cb.value) : picks[cur].delete(cb.value);
+      refresh();
+    });
+  });
+
+  // 빈칸
+  itemEl.querySelectorAll("input.bl").forEach(inp => {
+    const k = +inp.dataset.blank;
+    inp.value = blanks[cur][k];
+    inp.addEventListener("input", () => { blanks[cur][k] = inp.value; refresh(); });
+  });
+
+  fbEl.innerHTML = `
+    <h3>정답</h3><div>${it.key}</div>
+    <h3>모범답안</h3><div class="model">${it.model}</div>
+    <h3>채점 기준 · 자기 채점</h3>
+    <table class="rub"><tr><th>채점 요소</th><th>배점</th></tr>
+      ${it.rubric.map((r, k) => `<tr><td><label><input type="checkbox" data-k="${k}"> <span>${r[0]}${r[2] ? ' <span style="color:var(--muted);font-size:13px">(자동)</span>' : ""}</span></label></td><td class="pt">${r[1]}</td></tr>`).join("")}
+    </table>
+    <div class="score">이 문항 점수: <b id="isc"></b> / ${it.pts}</div>
+    <div class="score">선택지·빈칸 항목은 자동으로 채점되고, 서술 항목은 모범답안과 비교해 직접 체크하세요. 자동 결과도 바꿀 수 있습니다.</div>
+    <h3>해설</h3><ul>${it.notes.map(n => `<li>${n}</li>`).join("")}</ul>`;
+  fbEl.querySelectorAll(".rub input").forEach(cb =>
+    cb.addEventListener("change", () => { checks[cur][+cb.dataset.k] = cb.checked; syncScore(); }));
+
+  setOpen(opened[cur]);
+}
+
+/* 선택 개수 안내 + (정답 열림 상태면) 표시·자동 채점 갱신 */
+function refresh() {
+  const n = need(), info = $("pinfo");
+  if (info) {
+    const c = picks[cur].size;
+    info.textContent = `선택 ${c} / ${n}` + (c > n ? ` — ${n}개를 넘게 고르면 선택지 점수는 0점입니다.` : "");
+    info.classList.toggle("over", c > n);
+  }
+  if (opened[cur]) { autoGrade(); mark(true); } else { mark(false); }
+}
+
+function autoGrade() {
+  const it = ITEMS[cur], over = picks[cur].size > need();
+  it.rubric.forEach((r, k) => {
+    if (!r[2]) return;
+    const [t, v] = r[2].split(":");
+    checks[cur][k] = t === "o" ? (!over && picks[cur].has(v)) : blankOK(+v);
+  });
+  syncScore();
+}
+
+function syncScore() {
+  fbEl.querySelectorAll(".rub input").forEach(cb => { cb.checked = checks[cur][+cb.dataset.k]; });
+  const s = $("isc"); if (s) s.textContent = itemScore(cur);
+  updateTotal();
+}
+
+function mark(on) {
+  const auto = AUTO[ITEMS[cur].no];
+  itemEl.querySelectorAll(".opt").forEach(el => {
+    const l = el.dataset.opt, sel = picks[cur].has(l), right = (auto.opts || []).includes(l);
+    el.classList.toggle("ok", on && sel && right);
+    el.classList.toggle("ng", on && sel && !right);
+    el.classList.toggle("miss", on && !sel && right);
+  });
+  itemEl.querySelectorAll("input.bl").forEach(inp => {
+    const k = +inp.dataset.blank, ok = blankOK(k);
+    const key = itemEl.querySelector(`.blkey[data-key="${k}"]`);
+    inp.classList.toggle("ok", on && ok);
+    inp.classList.toggle("ng", on && !ok);
+    key.textContent = on ? (ok ? "✓" : `✗ ${auto.blanks[k][0]}`) : "";
+    key.classList.toggle("ng", on && !ok);
+  });
+}
+
+function setOpen(v) {
+  opened[cur] = v;
+  fbEl.classList.toggle("hidden", !v);
+  $("toggle").textContent = v ? "정답 · 해설 숨기기" : "정답 · 해설 보기";
+  refresh();
+  syncScore();
+}
+
+const go = i => { cur = i; render(); window.scrollTo(0, 0); };
+pick.addEventListener("change", () => go(+pick.value));
+$("prev").addEventListener("click", () => { if (cur > 0) go(cur - 1); });
+$("next").addEventListener("click", () => { if (cur < ITEMS.length - 1) go(cur + 1); });
+$("toggle").addEventListener("click", () => setOpen(!opened[cur]));
+$("clear").addEventListener("click", () => {
+  answers[cur] = ""; picks[cur].clear(); blanks[cur] = blanks[cur].map(() => "");
+  checks[cur] = checks[cur].map(() => false);
+  render();
+});
+
+const MAX = ITEMS.reduce((s, it) => s + it.pts, 0);
+$("max").textContent = MAX;
+$("sub").textContent = `${ITEMS.length} items · ${MAX} points`;
+render();
+updateTotal();
+</script>
+</body>
+</html>

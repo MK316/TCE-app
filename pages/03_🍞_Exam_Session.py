@@ -418,10 +418,11 @@ def norm(value):
 
 
 def normalized_choice(value):
-    text=str(value or "").casefold().strip()
-    # Treat comma-separated choices as a set only if the entire string is made of option labels.
-    if re.fullmatch(r"[a-d](?:\s*[,;/& ]\s*[a-d])*",text):
-        return "".join(sorted(set(re.findall(r"[a-d]",text))))
+    text=str(value or "").casefold().strip().translate(str.maketrans("①②③④⑤","12345"))
+    # Treat choice lists (a,c / 1,3 / ①③) as a set regardless of order.
+    if (re.fullmatch(r"[a-d1-5](?:\s*[,;/& ]\s*[a-d1-5])*",text)
+            or re.fullmatch(r"[1-5]{2,5}",text)):
+        return "".join(sorted(set(re.findall(r"[a-d1-5]",text))))
     return norm(value)
 
 

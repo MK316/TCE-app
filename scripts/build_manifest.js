@@ -16,7 +16,7 @@ for(const year of fs.existsSync(yearsDir)?fs.readdirSync(yearsDir).sort():[]){
  for(const q of ctx.extracted){
   const fields=Array.from(q.fields||[],f=>({id:String(f.id),label:String(f.label),type:String(f.type||'text'),placeholder:String(f.placeholder||'')}));
   const model=String(q.model||'');
-  const rec={label:q.label,year,original:q.original||'',points:q.points||'',intro:q.intro||'',fields,images:Array.from(q.images|| (q.image?[q.image]:[])),extraInstruction:q.extraInstruction||'',incomplete:!!q.incomplete,grade_cases:[]};
+  const rec={label:q.label,year,original:q.original||'',points:q.points||'',intro:q.intro||'',fields,images:Array.from(q.images|| (q.image?[q.image]:[]),im=>typeof im==='string'?im:String(im.src)),extraInstruction:q.extraInstruction||'',incomplete:!!q.incomplete,grade_cases:[]};
   // Collect independent candidate exact inputs from the original checker.
   const tokens=[...new Set([
     ...model.match(/\b[a-zA-Z][a-zA-Z+-]*\b/g)||[],
@@ -64,6 +64,8 @@ for(const year of fs.existsSync(yearsDir)?fs.readdirSync(yearsDir).sort():[]){
   }
   if(q.label==='2011-2'){rec.grade_cases=[{index:0,label:'Selected statements',accepted:[{a:'a,c,d'}]}]}
   if(q.label==='2024-3'){rec.grade_cases=[{index:0,label:'TWO words',accepted:[{a:'a,c'}]}];if(rec.grade_labels[1])rec.grade_labels[1].review=true}
+  if(q.label==='2027-1'){rec.fields[0]={...rec.fields[0],type:'text',label:'〈B〉 TWO words (예: 1,3)',placeholder:'1,3'};rec.grade_cases=[{index:0,label:'〈B〉 선택',accepted:[{a:'1,3'}]}]}
+  if(q.label==='2027-2'){rec.grade_cases=[{index:0,label:'①',accepted:[{a:'flapping'},{a:'flap'}]},{index:1,label:'②',accepted:[{b:'schwa absorption'}]}]}
 
   all.push(rec);
  }
